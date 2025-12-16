@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รวมโค้ด TSKGB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #111827; color: #f3f4f6; }
+        .btn-claim { transition: all 0.2s; }
+        .btn-claim:active { transform: scale(0.95); }
+        .visited { background-color: #374151 !important; color: #9ca3af !important; border-color: #4b5563 !important; }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-md bg-gray-800 rounded-xl shadow-2xl overflow-hidden border border-gray-700">
+        <div class="bg-gradient-to-r from-yellow-600 to-yellow-800 p-6 text-center shadow-lg">
+            <h1 class="text-2xl font-bold text-white drop-shadow-md">TSKGB Coupon List</h1>
+            <p class="text-yellow-200 text-sm mt-1">รวมโค้ด Seven Knights Rebirth</p>
+        </div>
+
+        <div class="p-6">
+            <div class="mb-6">
+                <label class="block text-sm text-gray-400 mb-2">Player ID (PID)</label>
+                <input type="text" id="playerId" 
+                    class="w-full bg-gray-900 border border-gray-600 rounded-lg px-4 py-3 text-lg focus:outline-none focus:border-yellow-500 text-center tracking-wider font-mono text-yellow-400" 
+                    placeholder="วาง PID ของคุณที่นี่"
+                    oninput="saveId()">
+                <p class="text-xs text-gray-500 mt-2 text-center">ระบบจะจำ ID ไว้อัตโนมัติ</p>
+            </div>
+
+            <div class="space-y-3" id="couponListContainer">
+                </div>
+            
+            <div class="mt-8 text-center">
+                <p class="text-xs text-gray-600">กดปุ่มแล้วหน้าเว็บ Netmarble จะเด้งขึ้นมา<br>ให้กดปุ่มยืนยันในหน้านั้นอีกครั้ง</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // ใส่รายการโค้ดที่นี่ (เพิ่มลดได้ตามสบาย)
+        // ==========================================
+        const CODES = [
+            { code: "SENAGIFT2025", desc: "ของขวัญปีใหม่" },
+            { code: "WELCOME2025", desc: "ต้อนรับปี 2025" },
+            { code: "TSKGB2025", desc: "ไอเทมพิเศษ" },
+            { code: "LOVETSKGB", desc: "ขอบคุณที่สนับสนุน" },
+            // เพิ่มบรรทัดใหม่: { code: "XXX", desc: "YYY" },
+        ];
+
+        const BASE_URL = "https://coupon.netmarble.com/tskgb";
+
+        function renderList() {
+            const container = document.getElementById('couponListContainer');
+            const pid = document.getElementById('playerId').value.trim();
+            container.innerHTML = '';
+
+            CODES.forEach((item, index) => {
+                const isIdEmpty = pid === "";
+                
+                // สร้าง Card ของแต่ละโค้ด
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between bg-gray-700 p-3 rounded-lg border border-gray-600 hover:border-yellow-500 transition-colors";
+                
+                div.innerHTML = `
+                    <div class="flex flex-col">
+                        <span class="font-bold text-yellow-400 font-mono text-lg tracking-wide">${item.code}</span>
+                        <span class="text-xs text-gray-400">${item.desc}</span>
+                    </div>
+                    <button onclick="openLink('${item.code}', this)" 
+                        class="btn-claim px-4 py-2 bg-yellow-600 text-white text-sm font-bold rounded shadow hover:bg-yellow-500 ${isIdEmpty ? 'opacity-50 cursor-not-allowed' : ''}"
+                        ${isIdEmpty ? 'disabled' : ''}>
+                        กดรับ
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function openLink(code, btnElement) {
+            const pid = document.getElementById('playerId').value.trim();
+            if (!pid) {
+                alert("กรุณากรอก Player ID ก่อนครับ");
+                return;
+            }
+
+            // เปลี่ยนสีปุ่มเมื่อกดแล้ว (Visual Feedback)
+            btnElement.innerText = "เปิดแล้ว";
+            btnElement.classList.add('visited');
+
+            // สร้าง URL และเปิดแท็บใหม่
+            const url = `${BASE_URL}?playerId=${encodeURIComponent(pid)}&code=${encodeURIComponent(code)}`;
+            window.open(url, '_blank');
+        }
+
+        function saveId() {
+            const pid = document.getElementById('playerId').value;
+            localStorage.setItem('tskgb_pid', pid);
+            renderList(); // Re-render ปุ่มเพื่อปลดล็อคสถานะ disabled
+        }
+
+        // โหลดข้อมูลเมื่อเปิดเว็บ
+        window.onload = function() {
+            const savedPid = localStorage.getItem('tskgb_pid');
+            if (savedPid) {
+                document.getElementById('playerId').value = savedPid;
+            }
+            renderList();
+        }
+    </script>
+</body>
+</html>
